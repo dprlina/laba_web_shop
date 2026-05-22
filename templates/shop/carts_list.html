@@ -1,0 +1,72 @@
+﻿{% extends "shop/base.html" %}
+
+{% block title %}Список корзин{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">🛒 Список всех корзин</h1>
+
+<div class="row">
+    {% for cart in carts %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header {% if cart.status == 'new' %}bg-success{% elif cart.status == 'processing' %}bg-warning{% elif cart.status == 'completed' %}bg-info{% else %}bg-danger{% endif %} text-white">
+                <h5 class="mb-0">Корзина #{{ cart.id }}</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-primary">👤 Покупатель</h6>
+                <p class="mb-1"><strong>Имя:</strong> {{ cart.customer.name }}</p>
+                <p class="mb-1"><strong>Телефон:</strong> {{ cart.customer.phone }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ cart.customer.email }}</p>
+                
+                <hr>
+                
+                <h6 class="text-primary">📦 Товары</h6>
+                {% for item in cart.cart_items.all %}
+                <div class="d-flex justify-content-between mb-1">
+                    <span>{{ item.product.name }}</span>
+                    <span>{{ item.quantity }} шт. × {{ item.product.price }} ₽</span>
+                </div>
+                {% empty %}
+                <p class="text-muted">Нет товаров</p>
+                {% endfor %}
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between">
+                    <strong>💰 Общая сумма:</strong>
+                    <strong class="text-success">{{ cart.total_price }} ₽</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>📦 Количество товаров:</span>
+                    <span>{{ cart.total_items }} шт.</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>📅 Дата создания:</span>
+                    <span>{{ cart.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>📌 Статус:</span>
+                    <span>
+                        {% if cart.status == 'new' %}
+                            <span class="badge bg-success">Новая</span>
+                        {% elif cart.status == 'processing' %}
+                            <span class="badge bg-warning">В обработке</span>
+                        {% elif cart.status == 'completed' %}
+                            <span class="badge bg-info">Завершена</span>
+                        {% else %}
+                            <span class="badge bg-danger">Отменена</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning text-center">
+            Корзин пока нет. Добавьте их через админ-панель.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
